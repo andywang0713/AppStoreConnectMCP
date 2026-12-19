@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+package-lock.json
+
+# Builds & Binaries
+dist/
+dist-windows/
+*.app/
+bin/
+obj/
+
+# macOS / Windows OS files
+.DS_Store
+Thumbs.db
+*.swp
+*.log
+
+# IDE & User files
+.vs/
+*.user
+*.suo
+.idea/
+.vscode/
