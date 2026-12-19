@@ -4,6 +4,34 @@ AI 时代原生 **App Store Connect 自动化调度中枢**。专为 iOS / macOS
 
 本项目同时提供 **macOS 原生菜单栏应用**、**Windows 原生系统托盘应用**、**跨平台 Web 控制台** 以及 **Stdio 命令行启动器**。
 
+> 📚 **平台详细图文教程快速通道**：
+> - 🍎 [**macOS 详细使用与图文指南** (docs/MACOS_USAGE.md)](docs/MACOS_USAGE.md)
+> - 🪟 [**Windows 详细使用与图文指南** (docs/WINDOWS_USAGE.md)](docs/WINDOWS_USAGE.md)
+
+---
+
+> ### ⚠️ 关键安全警示与企业二开建议（必读）
+> 
+> 1. **密钥权限影响极大，强烈推荐本地获取与存储**：  
+>    App Store Connect API 密钥（`.p8` 格式私钥）具有极高权限，若泄露可导致应用被恶意替换版本、线上在售文案与搜索关键词被篡改，甚至账号受损。**强烈推荐仅采用纯本地获取与存储方式**。本项目所有凭证均直接落地在本机安全路径（`~/.appstoreconnect/`），零云端中转，绝不上传任何公网第三方服务。
+>
+> 2. **企业级团队开发建议进行“二次开发 (二开)”**：  
+>    在多人协作、外包交付或中大型企业发布流程中，生产密钥不应分散落地在个人电脑上。**强烈建议企业技术团队基于本项目开源代码进行二次开发**：
+>    - **企业 KMS / HSM 托管**：改造为调用企业私有密钥管理系统（如 Vault / AWS KMS）动态签名，避免私钥落地个人机器；
+>    - **集成内部审批工作流**：针对提审（`asc_submit_app_for_review`）、修改关键元数据等高危操作接入企业微信 / 钉钉 / 飞书的审批鉴权流程；
+>    - **合规审计追溯**：将实时请求流接入企业内部 SIEM / ELK 审计日志系统，确保每一条 AI 自动化调度的合规可追溯。
+
+---
+
+## 📸 界面预览
+
+| macOS 商店配置 | macOS 接入与工具箱 | macOS 实时运行抓包监控 |
+| :---: | :---: | :---: |
+| ![](docs/images/mac-config.png) | ![](docs/images/mac-instructions.png) | ![](docs/images/mac-logs.png) |
+
+> Windows 用户运行 `start-windows.cmd` 即刻在默认浏览器中体验全功能 Web 控制面板：  
+> ![](docs/images/web-dashboard.png)
+
 ---
 
 ## 🌟 核心特性
