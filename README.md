@@ -1,141 +1,84 @@
-# App Store Connect MCP (macOS & Windows)
+# App Store Connect MCP
 
-AI 时代原生 **App Store Connect 自动化调度中枢**。专为 iOS / macOS 开发者打造，封装 **App Store Connect REST API** 全套核心能力为 **MCP (Model Context Protocol)** 协议标准，支持在 Claude Desktop、Cursor、Windsurf、Gemini CLI 等主流 AI 客户端中，通过自然语言对话一键完成多语言文案修改、关键词优化、截图上传、构建包绑定与官方审核提审！
+在 Claude、Cursor 等 AI 客户端里，直接用说话的方式自动化管理你的 App Store。
 
-本项目同时提供 **macOS 原生菜单栏应用**、**Windows 原生系统托盘应用**、**跨平台 Web 控制台** 以及 **Stdio 命令行启动器**。
+不用每次都手动登录苹果开发者后台繁琐地点来点去。你只需要对 AI 说一句话，它就能帮你：
+- 修改应用名称、副标题、多语言描述与搜索关键词
+- 更新新版本更新说明（What's New）与支持网址
+- 自动把本地截图按尺寸上传到对应机型槽位
+- 关联打包好的 IPA 构建包并一键提交苹果官方审核
+- 拉取用户真实评价并起草官方回复
 
-> 📚 **平台详细图文教程快速通道**：
-> - 🍎 [**macOS 详细使用与图文指南** (docs/MACOS_USAGE.md)](docs/MACOS_USAGE.md)
-> - 🪟 [**Windows 详细使用与图文指南** (docs/WINDOWS_USAGE.md)](docs/WINDOWS_USAGE.md)
+本项目同时提供 **macOS 原生菜单栏应用**、**Windows 托盘与启动器** 以及 **开箱即用的网页控制台**。
+
+> 📚 **平台详细图文教程**：
+> - 🍎 [**macOS 图文使用教程** (docs/MACOS_USAGE.md)](docs/MACOS_USAGE.md)
+> - 🪟 [**Windows 图文使用教程** (docs/WINDOWS_USAGE.md)](docs/WINDOWS_USAGE.md)
 
 ---
 
-> ### ⚠️ 关键安全警示与企业二开建议（必读）
+> ### ⚠️ 密钥安全提醒与企业使用建议
 > 
-> 1. **密钥权限影响极大，强烈推荐本地获取与存储**：  
->    App Store Connect API 密钥（`.p8` 格式私钥）具有极高权限，若泄露可导致应用被恶意替换版本、线上在售文案与搜索关键词被篡改，甚至账号受损。**强烈推荐仅采用纯本地获取与存储方式**。本项目所有凭证均直接落地在本机安全路径（`~/.appstoreconnect/`），零云端中转，绝不上传任何公网第三方服务。
+> 1. **关于苹果密钥安全（重要）**：  
+>    苹果的 `.p8` 密钥拥有操作你整个开发者账号的最高权限（能改线上文案、能传包、能直接提交审核）。一旦泄露风险极高。**强烈建议只在本地电脑保存密钥**。本项目所有配置只存放在你本机的 `~/.appstoreconnect/` 目录，绝对不会上传到任何外部服务器。请妥善保管好自己的 `.p8` 文件。
 >
-> 2. **企业级团队开发建议进行“二次开发 (二开)”**：  
->    在多人协作、外包交付或中大型企业发布流程中，生产密钥不应分散落地在个人电脑上。**强烈建议企业技术团队基于本项目开源代码进行二次开发**：
->    - **企业 KMS / HSM 托管**：改造为调用企业私有密钥管理系统（如 Vault / AWS KMS）动态签名，避免私钥落地个人机器；
->    - **集成内部审批工作流**：针对提审（`asc_submit_app_for_review`）、修改关键元数据等高危操作接入企业微信 / 钉钉 / 飞书的审批鉴权流程；
->    - **合规审计追溯**：将实时请求流接入企业内部 SIEM / ELK 审计日志系统，确保每一条 AI 自动化调度的合规可追溯。
+> 2. **如果是公司或企业团队使用**：  
+>    如果是多人团队或企业开发，不建议每个人电脑都存一份高权限私钥。**建议基于本项目进行二次开发（二开）**：
+>    - **集中管理密钥**：把私钥统一放在公司的安全服务器上（如对接入内部 KMS 或凭据系统），客户端只发请求，不接触原始密钥；
+>    - **增加审批流程**：像“一键提交审核”这种关键操作，最好在内部接一个企微或钉钉审批，避免手滑误提审；
+>    - **操作日志留痕**：把每个人让 AI 做了什么修改记录下来，出了问题随时能对账查原因。
 
 ---
 
 ## 📸 界面预览
 
-| macOS 商店配置 | macOS 接入与工具箱 | macOS 实时运行抓包监控 |
+| 商店凭证配置 | 接入指南与工具箱 | 实时调用日志监控 |
 | :---: | :---: | :---: |
 | ![](docs/images/mac-config.png) | ![](docs/images/mac-instructions.png) | ![](docs/images/mac-logs.png) |
 
-> Windows 用户运行 `start-windows.cmd` 即刻在默认浏览器中体验全功能 Web 控制面板：  
+> Windows 用户运行 `start-windows.cmd` 即刻在默认浏览器中体验控制面板：  
 > ![](docs/images/web-dashboard.png)
 
 ---
 
-## 🌟 核心特性
+## ✨ 功能特点
 
-1. **多平台原生常驻支持**：
-   - **macOS**：原生 Swift / Cocoa 编写，轻量常驻系统顶部状态栏（无 Dock 图标，内存占用 ~15MB）。
-   - **Windows**：原生 C# .NET 8 系统托盘应用（NotifyIcon）+ 一键开箱即用启动器 `start-windows.cmd`。
-   - **Web 控制台**：跨平台内置高质感极简白素控制面板 (`http://127.0.0.1:18200/`)。
-2. **硬核能力：客户端一键配置注入 (One-Click Auto-Inject)**：
-   - **无需手动查找目录或复制粘贴**，在界面上点击 `[一键注入到 Claude Desktop]` 或 `[一键注入到 Cursor]`，系统自动寻址配置文件并安全合并写入。
-3. **硬核能力：实时运行监控抓包台 (Live Traffic Console)**：
-   - 告别 AI 黑盒调用！提供独立抓包控制台，实时滚动展示 AI 客户端通过 MCP 发起调用的工具名、状态码（SUCCESS / ERROR）与出入参日志。
-4. **统一自研矢量的极简白素设计**：
-   - 严格遵照 Apple HIG 规范，自研绘制 15 款专属 24x24 矢量 SVG 图标库。
-   - 纯净白素底色、深黑字阶、去除一切冗余解释文本，呈现顶级工具的精致干练质感。
-5. **双传输模式 (Stdio & SSE)**：
-   - **Stdio 模式**：macOS (`appstore-mcp`) / Windows (`appstore-mcp.cmd` / `.ps1`) 零网络开销按需秒级拉起。
-   - **SSE 模式**：后台常驻服务，监听 `http://127.0.0.1:18200/sse`，支持多智能体并发调用。
-6. **24 项全套商店自动化工具覆盖**：
-   - 多语言文案与描述修改、关键词维护、版本管理、IPA 构建包关联、截图自动化上传、审核账号指引配置、官方一键提审、用户真实评分与官方回复。
-
----
-
-## 📁 跨平台工程结构
-
-```
-AppStoreConnectMCP/
-├── mcp-server/             # 核心跨平台 MCP 服务端 (Node.js + MCP SDK)
-│   ├── src/
-│   │   ├── index.js        # SSE / Stdio 引擎主入口
-│   │   ├── tools.js        # 24 项 App Store Connect 官方工具集
-│   │   ├── api-client.js   # Apple REST API 通信与分块上传
-│   │   ├── jwt.js          # Apple ES256 官方 JWT 签名与缓存
-│   │   ├── config.js       # 跨平台凭证管理 (~/.appstoreconnect/)
-│   │   └── dashboard.js    # 内置极简 Web 控制面板
-│   └── package.json
-├── src-swift/              # macOS 原生状态栏应用源码 (Swift / Cocoa)
-│   ├── AppDelegate.swift
-│   ├── ConfigWindowController.swift
-│   ├── InstructionsWindowController.swift
-│   ├── LogWindowController.swift
-│   ├── ClientInjector.swift
-│   └── SVGIcons.swift      # 15 款自研统一风格矢量图标
-├── src-windows/            # Windows 原生系统托盘应用源码 (C# .NET 8 WinForms)
-│   ├── AppStoreConnectMCP.csproj
-│   ├── Program.cs
-│   ├── TrayApplicationContext.cs
-│   ├── ConfigForm.cs
-│   └── ClientInjector.cs
-├── appstore-mcp            # macOS / Linux Stdio 启动脚本
-├── appstore-mcp.cmd        # Windows CMD Stdio 启动脚本
-├── appstore-mcp.ps1        # Windows PowerShell Stdio 启动脚本
-├── start-windows.cmd       # Windows 一键服务启动与 Web 打开脚本
-└── build.sh                # macOS 原生打包构建脚本
-```
+- **一键配置客户端**：不用到处找目录手动改 JSON，界面上点一下直接搞定 Claude Desktop 和 Cursor 配置。
+- **实时运行日志**：提供直观的监控窗口，AI 每调用一个接口（成功还是报错）都能看得一清二楚，告别黑盒。
+- **双平台支持**：
+  - **Mac**：常驻顶部状态栏，内存只占 15MB，界面干净，自带全套矢量图标。
+  - **Windows**：双击 `start-windows.cmd` 就能跑，自动在浏览器打开控制面板，也有系统托盘版。
+- **24 个常用功能覆盖**：涵盖应用信息、截图、构建包、审核到用户评价的全流程。
 
 ---
 
 ## 🚀 快速上手
 
 ### 🍎 macOS 用户
-
-1. **直接启动应用**：
-   双击 `AppStoreConnectMCP.app` 或终端运行：
-   ```bash
-   open AppStoreConnectMCP.app
-   ```
-2. **源码编译打包**（可选）：
-   ```bash
-   bash build.sh
-   ```
-3. **配置凭证**：点击菜单栏图标 -> **「商店配置...」** 输入 Issuer ID、Key ID 并选取 `.p8` 私钥即可。
-
----
+1. 双击运行 `AppStoreConnectMCP.app`（或者终端运行 `open AppStoreConnectMCP.app`）。
+2. 点击顶部菜单栏图标 -> **「商店配置...」**：
+   - 填入 Issuer ID、Key ID，选择你的 `.p8` 密钥文件。
+   - 点击 **「测试连接」**，验证成功后点 **「保存并应用」**。
+3. 打开 **「使用说明...」** -> 点击 **`[一键注入到 Claude Desktop]`** 或 **`[一键注入到 Cursor]`**，重启客户端就能开用。
 
 ### 🪟 Windows 用户
-
-#### 方式一：一键脚本免编译开箱即用（推荐）
-1. 确保已安装 [Node.js](https://nodejs.org/) (v18+)；
-2. 双击根目录下的 **`start-windows.cmd`**；
-3. 脚本将自动安装依赖并启动服务，同时在默认浏览器弹出 `http://127.0.0.1:18200/` 控制面板，您可在网页中完成商店配置、测试连接与工具检索。
-
-#### 方式二：编译 Windows 原生托盘应用
-1. 确保已安装 [.NET 8 SDK](https://dotnet.microsoft.com/download)；
-2. 进入 `src-windows` 目录，双击执行 `build-windows.bat` 或在终端运行：
-   ```cmd
-   cd src-windows
-   dotnet publish -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o ..\dist-windows
-   ```
-3. 运行 `dist-windows\AppStoreConnectMCP.exe`，任务栏右下角通知区域即出现托盘图标，右键可呼出配置、监控与一键注入菜单。
+1. 确保电脑已安装 [Node.js](https://nodejs.org/) (推荐 v18 或更高版本)。
+2. 双击根目录下的 **`start-windows.cmd`**。
+3. 脚本会自动启动服务，并在浏览器自动打开控制面板 `http://127.0.0.1:18200/`。
+4. 在网页中填入 Issuer ID、Key ID 并粘贴 `.p8` 密钥内容，点击测试连接并保存即可。
 
 ---
 
-## 🤖 AI 客户端接入 (支持自动注入与手动配置)
+## 🤖 AI 客户端接入配置 (如果选择手动配置)
 
-### 1. 自动注入（最推荐）
-在界面的「客户端接入」面板点击 **`[一键注入到 Claude Desktop]`** 或 **`[一键注入到 Cursor]`**，应用将全自动写入系统路径，重启 AI 客户端即可直接生效！
+如果你不想用软件内的一键注入，也可以手动把以下配置加到你的 AI 客户端里：
 
-### 2. 手动配置
+### Claude Desktop
+配置文件路径：
+- **Mac**: `~/Library/Application Support/Claude/claude_desktop_config.json`
+- **Windows**: `%APPDATA%\Claude\claude_desktop_config.json`
 
-#### A. Claude Desktop (Stdio 模式)
-在配置文件中添加：
-
-**macOS** (`~/Library/Application Support/Claude/claude_desktop_config.json`)：
+**Mac 配置**：
 ```json
 {
   "mcpServers": {
@@ -146,7 +89,7 @@ AppStoreConnectMCP/
 }
 ```
 
-**Windows** (`%APPDATA%\Claude\claude_desktop_config.json`)：
+**Windows 配置**：
 ```json
 {
   "mcpServers": {
@@ -157,8 +100,8 @@ AppStoreConnectMCP/
 }
 ```
 
-#### B. Cursor / Windsurf (SSE 模式)
-无论 Windows 还是 macOS，服务启动后只需填入：
+### Cursor / Windsurf (SSE 模式)
+在软件的 MCP 选项中填入：
 ```json
 {
   "mcpServers": {
@@ -171,44 +114,68 @@ AppStoreConnectMCP/
 
 ---
 
-## 🛠️ 支持的 24 项 App Store Connect 自动化能力清单
+## 🛠️ 支持的 24 项能力清单
 
-| 工具调用名 | 类别 | 核心能力摘要 |
+| 工具名 | 分类 | 一句话能干嘛 |
 | :--- | :--- | :--- |
-| `asc_test_connection` | 连通性 | 测试 Apple 官方 API 连通性及开发者凭证授权状态 |
-| `asc_list_apps` | 版本提审 | 列出开发者账号下所有 App 基础元信息 (名称、Bundle ID、SKU) |
-| `asc_get_app_details` | 版本提审 | 查看指定 App 详情（现行在售与当前待提审版本） |
-| `asc_list_app_versions` | 版本提审 | 查询历史发布版本与流转审核状态 (READY_FOR_SALE, WAITING...) |
-| `asc_create_app_version` | 版本提审 | 为 App 创建待提审的新版本号 (例如 1.2.0) |
-| `asc_attach_build_to_version`| 版本提审 | **【核心】关联构建包：将已上传验证的 IPA 绑定至待提审版本** |
-| `asc_submit_app_for_review` | 版本提审 | **【核心】一键提审：将资料与包齐备的版本正式提交 Apple 官方审核** |
-| `asc_get_version_localizations`| 多语言文案 | 获取版本的所有多语言本地化文案与相关链接 |
-| `asc_update_version_localization`| 多语言文案 | **【核心】一键更新指定语言下的描述、关键词、更新说明、宣传文案、支持网址** |
-| `asc_create_version_localization`| 多语言文案 | 新增目标语言本地化条目 (如 en-US, ja, ko 等) |
-| `asc_delete_version_localization`| 多语言文案 | 删除指定的某语言本地化文案数据 |
-| `asc_get_app_infos` | 多语言文案 | 获取 App 基础信息容器与当前分类设置 |
-| `asc_update_app_info_localization`| 多语言文案 | **【核心】修改各语言下的应用主名称 (Name)、副标题 (Subtitle) 及隐私协议** |
-| `asc_update_app_categories` | 多语言文案 | 配置修改应用在 App Store 中的主分类与次分类 |
-| `asc_list_screenshot_sets` | 截图资产 | 查询各屏幕尺寸的截图集容器 (6.7寸、6.5寸、iPad等) |
-| `asc_create_screenshot_set` | 截图资产 | 创建指定屏幕尺寸的截图集容器 |
-| `asc_upload_screenshot` | 截图资产 | **【核心】分块直传：读取本地图片并自动申请凭证上传至 Apple CDN 绑定** |
-| `asc_delete_screenshot` | 截图资产 | 根据截图 ID 从当前截屏集中删除指定图片资产 |
-| `asc_get_review_detail` | 审核与构建 | 查看提审辅助信息及审核员登录凭证与备注 |
-| `asc_update_review_detail` | 审核与构建 | **【核心】配置演示测试账号、密码、联系电话与审核员操作留言 Notes** |
-| `asc_list_builds` | 审核与构建 | 查询 Xcode / CI 上传的构建包 (IPA) 处理流转状态 (VALID) |
-| `asc_get_submission_status` | 审核与构建 | 查询当前版本的提审流转进度与官方审核状态 |
-| `asc_list_customer_reviews` | 评分评价 | 获取 App Store 各地区用户的星级评分与文字评价 |
-| `asc_respond_to_customer_review`| 评分评价 | **【核心】官方回复：以开发者官方身份公开发表对用户评价的官方解答** |
+| `asc_test_connection` | 连通性 | 测测 API 能不能连通、密钥正不正确 |
+| `asc_list_apps` | 版本提审 | 查账号下一共有哪些 App（名字、Bundle ID、SKU） |
+| `asc_get_app_details` | 版本提审 | 看指定 App 正在卖的版本和正在准备提审的版本 |
+| `asc_list_app_versions` | 版本提审 | 看所有历史版本号和状态（在售/审核中/被拒） |
+| `asc_create_app_version` | 版本提审 | 新建一个待提审版本号（比如建个 1.2.0） |
+| `asc_attach_build_to_version`| 版本提审 | **把传好的 IPA 包绑定到准备提审的版本上** |
+| `asc_submit_app_for_review` | 版本提审 | **资料和包搞定后，一键提交给苹果官方审核** |
+| `asc_get_version_localizations`| 多语言文案 | 查看当前版本填写的描述、关键词和更新日志 |
+| `asc_update_version_localization`| 多语言文案 | **一键改中文/英文等各语言的描述、关键词与更新说明** |
+| `asc_create_version_localization`| 多语言文案 | 给版本添加新语言支持（如 en-US, ja, ko） |
+| `asc_delete_version_localization`| 多语言文案 | 删除某个语言的资料 |
+| `asc_get_app_infos` | 多语言文案 | 看 App 的基础分类信息和名称容器 |
+| `asc_update_app_info_localization`| 多语言文案 | **改 App 在商店显示的名字、副标题与隐私网址** |
+| `asc_update_app_categories` | 多语言文案 | 改 App 在 App Store 的主分类和次分类（如工具、效率） |
+| `asc_list_screenshot_sets` | 截图资产 | 查各个尺寸（6.7寸、6.5寸、iPad等）的截图列表 |
+| `asc_create_screenshot_set` | 截图资产 | 创建指定尺寸的截图槽位 |
+| `asc_upload_screenshot` | 截图资产 | **读取本地图片文件，全自动分块上传到苹果 CDN** |
+| `asc_delete_screenshot` | 截图资产 | 删掉某张已上传的截图 |
+| `asc_get_review_detail` | 审核与构建 | 查看填写的提审测试账号、密码和审核员联系电话 |
+| `asc_update_review_detail` | 审核与构建 | **更新演示账号密码，以及给苹果审核员的留言说明** |
+| `asc_list_builds` | 审核与构建 | 查 Xcode / CI 上传的 IPA 包处理完没有（变成 VALID 就能用） |
+| `asc_get_submission_status` | 审核与构建 | 查当前版本审核到哪一步了（排队中/正在审核/被拒/通过） |
+| `asc_list_customer_reviews` | 评分评价 | 拉取用户的星级评分和文字评论内容 |
+| `asc_respond_to_customer_review`| 评分评价 | **以开发者身份在 App Store 公开回复用户评价** |
 
 ---
 
-## 🔒 隐私与安全性
+## 📁 项目目录一览
 
-- **零云端中转**：所有 Issuer ID、Key ID 与 `.p8` 私钥文件均仅加密存储在您的本地计算机（`~/.appstoreconnect/`），绝不上传任何第三方云服务器。
-- **纯本地通信**：AI 客户端与本 MCP 服务的通信全部在 `127.0.0.1` 环回网络或标准 Stdio IPC 管道内完成。
+```
+AppStoreConnectMCP/
+├── mcp-server/             # 核心 MCP 服务端 (Node.js)
+│   ├── src/
+│   │   ├── index.js        # 服务主入口
+│   │   ├── tools.js        # 24 项工具实现
+│   │   ├── api-client.js   # 负责调苹果官方接口与分块上传
+│   │   ├── jwt.js          # 生成苹果官方要求的 ES256 签名 Token
+│   │   ├── config.js       # 配置文件读写 (~/.appstoreconnect/)
+│   │   └── dashboard.js    # 控制面板网页
+│   └── package.json
+├── src-swift/              # Mac 顶部菜单栏原生应用 (Swift / Cocoa)
+├── src-windows/            # Windows 托盘应用源码 (C# .NET 8)
+├── appstore-mcp            # Mac / Linux 命令行启动脚本
+├── appstore-mcp.cmd        # Windows CMD 启动脚本
+├── appstore-mcp.ps1        # Windows PowerShell 启动脚本
+├── start-windows.cmd       # Windows 一键启动脚本
+└── build.sh                # Mac 应用打包编译脚本
+```
+
+---
+
+## 🔒 隐私声明
+
+- **不经过任何外部服务器**：你的 Issuer ID、Key ID 和 `.p8` 私钥全都在你自己电脑的 `~/.appstoreconnect/` 目录里，绝不上传到任何第三方云端。
+- **纯本地通信**：AI 客户端与本工具的所有通信都在本机（`127.0.0.1` 本地端口）或系统标准命令行管道内完成。
 
 ---
 
 ## 📄 开源协议
 
-本项目基于 MIT License 许可协议开源。
+MIT License
